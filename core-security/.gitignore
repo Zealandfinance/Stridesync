@@ -1,0 +1,19 @@
+/build
+# Android local & signing secrets
+      local.properties
+      *.jks
+      *.keystore
+      keystore.properties
+
+      # Cloudflare Worker secrets, caches & packages
+      worker/node_modules/
+      worker/.wrangler/
+      worker/.cloudflare/
+      worker/.dev.vars
+      worker/.env
+      worker/.env.*
+
+      # Exported test archives / local DB dumps
+      *.ssbackup
+      *.fit
+      *.db
