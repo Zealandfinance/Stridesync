@@ -5,7 +5,7 @@ import {
 	handleAuthStart,
 } from "./auth.ts";
 import { runDailyPurge } from "./cron.ts";
-import { handleApkDownload } from "./download.ts";
+import { handleApkDownload, handleAssetLinks, handleInstallLandingPage } from "./download.ts";
 import {
 	handleDirectActivitiesPull,
 	handleDirectActivityFitDownload,
@@ -28,6 +28,13 @@ export default {
 		const url = new URL(request.url);
 		const path = url.pathname;
 		const method = request.method.toUpperCase();
+
+		if (method === "GET" && (path === "/" || path === "/install" || path === "/open")) {
+			return handleInstallLandingPage(request);
+		}
+		if (method === "GET" && path === "/.well-known/assetlinks.json") {
+			return handleAssetLinks();
+		}
 
 		if (method === "GET" && path === "/health") {
 			return jsonResponse({ ok: true, service: "stridesync-relay" });

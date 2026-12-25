@@ -69,6 +69,9 @@ class MainActivity : ComponentActivity() {
             return
         }
         if (uri.scheme == "stridesync") {
+            if (uri.host == "open") {
+                return
+            }
             pendingDeepLinkIntent = intent
         }
     }

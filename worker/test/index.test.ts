@@ -809,4 +809,34 @@ describe("StrideSync Worker Relay", () => {
 		const downloaded = new Uint8Array(await okRes.arrayBuffer());
 		expect(Array.from(downloaded)).toEqual(Array.from(fakeApkBytes));
 	});
+
+	it("serves install landing page and Android App Links assetlinks.json", async () => {
+		const landingRes = await exports.default.fetch(
+			"https://stridesync.wellywind.workers.dev/?token=beta%20code%3Cscript%3E",
+		);
+		expect(landingRes.status).toBe(200);
+		expect(landingRes.headers.get("content-type")).toContain("text/html");
+		const html = await landingRes.text();
+		expect(html).toContain("Open StrideSync App");
+		expect(html).toContain("Download StrideSync Beta (.apk)");
+		expect(html).not.toContain("<script>");
+
+		const noTokenRes = await exports.default.fetch("https://stridesync.wellywind.workers.dev/");
+		expect(noTokenRes.status).toBe(200);
+		const noTokenHtml = await noTokenRes.text();
+		expect(noTokenHtml).toContain('action="/v1/download/apk"');
+
+		const assetLinksRes = await exports.default.fetch(
+			"https://stridesync.wellywind.workers.dev/.well-known/assetlinks.json",
+		);
+		expect(assetLinksRes.status).toBe(200);
+		expect(assetLinksRes.headers.get("content-type")).toContain("application/json");
+		const links = await assetLinksRes.json<
+			Array<{
+				target: { package_name: string; sha256_cert_fingerprints: string[] };
+			}>
+		>();
+		expect(links[0].target.package_name).toBe("nz.stridesync");
+		expect(links[0].target.sha256_cert_fingerprints[0]).toMatch(/^[A-F0-9]{2}(:[A-F0-9]{2}){31}$/);
+	});
 });
