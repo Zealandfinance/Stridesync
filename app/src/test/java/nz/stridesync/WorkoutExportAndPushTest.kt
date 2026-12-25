@@ -166,6 +166,34 @@ class WorkoutExportAndPushTest {
     }
 
     @Test
+    fun `Direct OAuth push falls back to Export FIT notice when Garmin returns 405 or 403`() = runBlocking {
+        val plan = StarterWorkoutLibrary.lthrCruiseIntervals3x8m()
+        val athleteKey = secretsStore.getOrCreateAthleteKey()
+        secretsStore.saveRelayBearerToken(
+            athleteKey = athleteKey,
+            relayBearerToken = GarminOAuthCoordinator.DIRECT_RELAY_TOKEN_MARKER,
+            consentVersion = GarminOAuthCoordinator.DEFAULT_CONSENT_VERSION,
+        )
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(502)
+                .setBody("""{"error":"GARMIN_WORKOUT_PUSH_FAILED","status":405,"detail":"Method Not Allowed"}"""),
+        )
+
+        val coordinator = WorkoutPushCoordinator(secretsStore, apiClient)
+        val outcome = coordinator.pushWorkout(
+            clientWorkoutId = "cwo-direct-405",
+            scheduledLocalDate = "2026-12-26",
+            plan = plan,
+            lthrBpm = 170,
+            maxHrBpm = 190,
+        )
+        assertTrue(outcome is WorkoutPushOutcome.PortalUnverifiedNotice)
+        outcome as WorkoutPushOutcome.PortalUnverifiedNotice
+        assertTrue(outcome.message.contains("Export .FIT"))
+    }
+
+    @Test
     fun `FitWorkoutExporter encodes valid FIT file decoded back via FitDecoder with bpm+100 and F10 repeat back-refs`() {
         val exporter = FitWorkoutExporter()
         val plan = StarterWorkoutLibrary.lthrCruiseIntervals3x8m()

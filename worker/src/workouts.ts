@@ -267,6 +267,7 @@ async function handleDirectWorkoutPush(
 
 	if (!createRes.ok) {
 		const errText = (await createRes.text().catch(() => "")).slice(0, 400);
+		console.error("garmin workout create failed", createRes.status, createUrl, errText);
 		await env.DB.prepare(
 			`INSERT INTO direct_workout_pushes (
 				client_workout_id, app_user_id, garmin_workout_id, garmin_schedule_id,
@@ -307,6 +308,7 @@ async function handleDirectWorkoutPush(
 
 	if (!scheduleRes.ok) {
 		const errText = (await scheduleRes.text().catch(() => "")).slice(0, 400);
+		console.error("garmin workout schedule failed", scheduleRes.status, errText);
 		await env.DB.prepare(
 			`INSERT INTO direct_workout_pushes (
 				client_workout_id, app_user_id, garmin_workout_id, garmin_schedule_id,

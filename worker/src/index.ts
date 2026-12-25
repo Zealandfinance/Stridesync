@@ -23,21 +23,28 @@ import { jsonResponse } from "./types.ts";
 import { handleGarminWebhook } from "./webhook.ts";
 import { handleWorkoutDelete, handleWorkoutPush } from "./workouts.ts";
 
+function withHeadSupport(method: string, response: Response): Response {
+	return method === "HEAD"
+		? new Response(null, { status: response.status, headers: response.headers })
+		: response;
+}
+
 export default {
 	async fetch(request: Request, env: Cloudflare.Env): Promise<Response> {
 		const url = new URL(request.url);
 		const path = url.pathname;
 		const method = request.method.toUpperCase();
+		const isGetOrHead = method === "GET" || method === "HEAD";
 
-		if (method === "GET" && (path === "/" || path === "/install" || path === "/open")) {
-			return handleInstallLandingPage(request);
+		if (isGetOrHead && (path === "/" || path === "/install" || path === "/open")) {
+			return withHeadSupport(method, handleInstallLandingPage(request));
 		}
-		if (method === "GET" && path === "/.well-known/assetlinks.json") {
-			return handleAssetLinks();
+		if (isGetOrHead && path === "/.well-known/assetlinks.json") {
+			return withHeadSupport(method, handleAssetLinks());
 		}
 
-		if (method === "GET" && path === "/health") {
-			return jsonResponse({ ok: true, service: "stridesync-relay" });
+		if (isGetOrHead && path === "/health") {
+			return withHeadSupport(method, jsonResponse({ ok: true, service: "stridesync-relay" }));
 		}
 
 		if (method === "GET" && path === "/v1/auth/start") {

@@ -167,11 +167,17 @@ class WorkoutPushCoordinator(
                 idempotent = res.idempotent,
             )
         } catch (e: RelayApiException) {
-            if (e.httpStatus == 401) {
-                secretsStore.clearRelayBearerTokenOnly()
-                WorkoutPushOutcome.AuthRequired(e.errorCode)
-            } else {
-                WorkoutPushOutcome.Failed(e.message)
+            when {
+                e.httpStatus == 401 -> {
+                    secretsStore.clearRelayBearerTokenOnly()
+                    WorkoutPushOutcome.AuthRequired(e.errorCode)
+                }
+                e.upstreamStatus == 403 || e.upstreamStatus == 405 || e.errorCode == "PORTAL_CONSTANTS_UNVERIFIED" ->
+                    WorkoutPushOutcome.PortalUnverifiedNotice(
+                        message = UNVERIFIED_PORTAL_NOTICE,
+                        mappedPayload = mapped,
+                    )
+                else -> WorkoutPushOutcome.Failed(e.message)
             }
         } catch (e: Exception) {
             WorkoutPushOutcome.Failed(e.message ?: "Workout push failed")
@@ -199,7 +205,7 @@ class WorkoutPushCoordinator(
     companion object {
         const val DEFAULT_FALLBACK_MAX_HR_BPM = 186
         const val UNVERIFIED_PORTAL_NOTICE =
-            "Direct Garmin watch push awaits Garmin Starter Developer Portal ID verification. Tap Export .FIT to send this workout to your watch via \\GARMIN\\NewFiles."
+            "Wireless Garmin watch push requires Garmin Training API access. Tap Export .FIT / Share .FIT below to copy this workout to your watch via \\GARMIN\\NewFiles."
 
         fun isPortalConstantsVerified(): Boolean {
             val requiredUrlsAndHeaders = listOf(

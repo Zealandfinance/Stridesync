@@ -160,12 +160,16 @@ data class GarminDirectWellnessResponse(
 data class RelayErrorBody(
     val error: String? = null,
     val reason: String? = null,
+    val status: Int? = null,
+    val detail: String? = null,
 )
 
 class RelayApiException(
     val httpStatus: Int,
     val errorCode: String,
     override val message: String,
+    val upstreamStatus: Int? = null,
+    val detail: String? = null,
 ) : IOException(message)
 
 /**
@@ -461,10 +465,18 @@ class RelayApiClient(
             runCatching { json.decodeFromString<RelayErrorBody>(it) }.getOrNull()
         }
         val errCode = parsed?.error ?: parsed?.reason ?: "HTTP_$code"
+        val upstreamStatus = parsed?.status
+        val detail = parsed?.detail?.trim()?.takeIf { it.isNotEmpty() }
+        val suffix = buildString {
+            if (upstreamStatus != null) append(" [upstream $upstreamStatus]")
+            if (detail != null) append(": ${detail.take(120)}")
+        }
         return RelayApiException(
             httpStatus = code,
             errorCode = errCode,
-            message = "Relay API error $code ($errCode)",
+            message = "Relay API error $code ($errCode)$suffix",
+            upstreamStatus = upstreamStatus,
+            detail = detail,
         )
     }
 

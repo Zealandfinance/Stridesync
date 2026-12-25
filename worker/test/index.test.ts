@@ -838,5 +838,15 @@ describe("StrideSync Worker Relay", () => {
 		>();
 		expect(links[0].target.package_name).toBe("nz.stridesync");
 		expect(links[0].target.sha256_cert_fingerprints[0]).toMatch(/^[A-F0-9]{2}(:[A-F0-9]{2}){31}$/);
+
+		const headLanding = await exports.default.fetch("https://stridesync.wellywind.workers.dev/", {
+			method: "HEAD",
+		});
+		expect(headLanding.status).toBe(200);
+		const headAssetLinks = await exports.default.fetch(
+			"https://stridesync.wellywind.workers.dev/.well-known/assetlinks.json",
+			{ method: "HEAD" },
+		);
+		expect(headAssetLinks.status).toBe(200);
 	});
 });
