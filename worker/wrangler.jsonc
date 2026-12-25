@@ -1,0 +1,48 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "worker",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-17",
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.05
+    }
+  },
+  "triggers": {
+    "crons": ["0 3 * * *"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "stridesync-relay-db",
+      // Run `npx wrangler d1 list` in worker/ and replace with the actual UUID for stridesync-relay-db
+      "database_id": "e2609618-1d58-4f06-b80a-bf2a5e3f1ca2",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "FIT_BUCKET",
+      "bucket_name": "stridesync-fit-bucket"
+    }
+  ],
+  // Non-secret symbolic Garmin Starter Portal endpoints (docs/04_sync_security_legal.md).
+  // Do NOT add GARMIN_CLIENT_ID, GARMIN_CLIENT_SECRET, TOKEN_ENCRYPTION_KEY_B64,
+  // STATE_HMAC_SECRET, GARMIN_WEBHOOK_SECRET, or LLM_API_KEY here; manage them via `npx wrangler secret put`.
+  "vars": {
+    "GARMIN_AUTH_URL": "VERIFY_GARMIN_OAUTH_AUTHORIZE_URL",
+    "GARMIN_TOKEN_URL": "VERIFY_GARMIN_OAUTH_TOKEN_URL",
+    "GARMIN_USER_ID_URL": "VERIFY_GARMIN_USER_ID_URL",
+    "GARMIN_DEREGISTER_URL": "VERIFY_GARMIN_DEREGISTER_URL",
+    "GARMIN_WORKOUT_UPLOAD_URL": "VERIFY_GARMIN_WORKOUT_UPLOAD_URL",
+    "GARMIN_WORKOUT_DELETE_URL": "VERIFY_GARMIN_WORKOUT_DELETE_URL",
+    "NARRATOR_ENABLED": "false",
+    "LLM_ENDPOINT_URL": "VERIFY_LLM_ENDPOINT_URL",
+    "LLM_MODEL_TAG": "VERIFY_LLM_MODEL_TAG"
+  }
+}

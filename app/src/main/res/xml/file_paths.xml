@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path
+        name="fit_exports"
+        path="fit_exports/" />
+    <cache-path
+        name="backup_exports"
+        path="backup_exports/" />
+    <files-path
+        name="imported_fits"
+        path="fits/" />
+</paths>
